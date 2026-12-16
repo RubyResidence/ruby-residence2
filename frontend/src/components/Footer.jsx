@@ -1,3 +1,4 @@
+
 import { Camera, Share2, Mail } from "lucide-react";
 
 function Footer() {
@@ -18,16 +19,23 @@ function Footer() {
           </p>
         </div>
 
+        {/* Explore */}
         <div>
           <h4 className="mb-6 text-sm font-semibold">Explore</h4>
           <div className="space-y-4 text-sm text-[#AAA19A]">
-            <a href="#about" className="block hover:text-white">About Us</a>
-            <a href="#residence" className="block hover:text-white">Life at RubyResidence</a>
-            <a href="#services" className="block hover:text-white">Our Services</a>
-            <a href="#how-it-works" className="block hover:text-white">How It Works</a>
+            <a href="/privacy-policy" className="block hover:text-white transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/terms" className="block hover:text-white transition-colors">
+              Terms & Conditions
+            </a>
+            <a href="/faq" className="block hover:text-white transition-colors">
+              Frequently Asked Questions
+            </a>
           </div>
         </div>
 
+        {/* Your Account */}
         <div>
           <h4 className="mb-6 text-sm font-semibold">Your Account</h4>
           <div className="space-y-4 text-sm text-[#AAA19A]">
@@ -36,6 +44,7 @@ function Footer() {
           </div>
         </div>
 
+        {/* Connect With Us */}
         <div>
           <h4 className="mb-6 text-sm font-semibold">Connect With Us</h4>
           <div className="flex gap-4 text-[#AAA19A]">
@@ -53,7 +62,7 @@ function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-[1300px] flex-wrap justify-between gap-4 border-t border-[#3A322D] pt-7 text-xs text-[#91877F]">
-        <p>© 2026 RubyResidence. All rights reserved.</p>
+        <p>&copy; 2026 RubyResidence. All rights reserved.</p>
         <p>One residence. One connected community.</p>
       </div>
     </footer>
