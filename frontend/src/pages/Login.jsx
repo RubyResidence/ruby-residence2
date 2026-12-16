@@ -172,10 +172,6 @@ function Login() {
 
               <div className="mb-10">
 
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#A46A3C]">
-                  Tenant Portal
-                </p>
-
                 <h2 className="text-4xl font-semibold tracking-tight text-[#110E0B]">
                   Welcome back.
                 </h2>
