@@ -458,7 +458,7 @@ function Contact() {
                 Better living begins with better management.
               </p>
               <p className="mt-3 text-sm text-[#B8B0A8]">
-                RubyResidence — bringing your apartment together.
+                RubyResidence - bringing your apartment together.
               </p>
             </div>
 
