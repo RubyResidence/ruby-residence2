@@ -81,8 +81,8 @@ function TenantSidebar({ isOpen, onClose, onLogout }) {
       icon: Bell,
     },
     {
-      label: "Maintenance",
-      path: "/tenant-maintenance",
+      label: "Messages",
+      path: "/tenant-messages",
       icon: Wrench,
     },
     {
