@@ -12,6 +12,7 @@ import {
   Megaphone,
   ArrowUpRight,
   LoaderCircle,
+  Menu,
 } from "lucide-react";
 
 import TenantSidebar from "../components/TenantSidebar";
@@ -35,6 +36,8 @@ const formatDate = (date) => {
 };
 
 function TenantNotices() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -61,7 +64,6 @@ function TenantNotices() {
         throw new Error("Please log in to view your notices.");
       }
 
-      // Verify that the tenant has an approved account.
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("role, approval_status")
@@ -79,7 +81,6 @@ function TenantNotices() {
         );
       }
 
-      // Fetch published notices whose publication date has arrived.
       const { data, error: noticesError } = await supabase
         .from("notices")
         .select("*")
@@ -114,16 +115,40 @@ function TenantNotices() {
 
   return (
     <div className="min-h-screen bg-[#F5F4F1] text-[#110E0B]">
-      <TenantSidebar />
+
+      {/* TENANT SIDEBAR */}
+      <TenantSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
       <main className="min-h-screen lg:ml-[270px]">
-        {/* Header */}
-        <header className="sticky top-0 z-20 flex h-[82px] items-center justify-between border-b border-[#EAE7E0] bg-white px-5 sm:px-8">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#A46A3C]">
-              Resident portal
-            </p>
-            <h1 className="text-lg font-semibold">Notices</h1>
+
+        {/* HEADER */}
+        <header className="sticky top-0 z-30 flex h-[82px] items-center justify-between border-b border-[#EAE7E0] bg-white px-5 sm:px-8">
+
+          <div className="flex items-center gap-4">
+
+            {/* MOBILE AND TABLET HAMBURGER */}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={sidebarOpen}
+              className="flex h-10 w-10 items-center justify-center border border-[#E5DCD1] text-[#523B32] transition hover:bg-[#F1EEE8] lg:hidden"
+            >
+              <Menu size={21} />
+            </button>
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#A46A3C]">
+                Resident portal
+              </p>
+
+              <h1 className="text-lg font-semibold">
+                Notices
+              </h1>
+            </div>
           </div>
 
           <div className="flex h-10 w-10 items-center justify-center bg-[#F5F4F1] text-[#A46A3C]">
@@ -132,7 +157,8 @@ function TenantNotices() {
         </header>
 
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-          {/* Introduction */}
+
+          {/* INTRODUCTION */}
           <section className="mb-8">
             <p className="mb-2 text-sm font-medium text-[#A46A3C]">
               Stay informed
@@ -148,7 +174,7 @@ function TenantNotices() {
             </p>
           </section>
 
-          {/* Notice summary */}
+          {/* NOTICE SUMMARY */}
           <section className="mb-8 flex flex-col gap-4 border border-[#EAE7E0] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center bg-[#F5F4F1] text-[#A46A3C]">
@@ -159,6 +185,7 @@ function TenantNotices() {
                 <p className="text-sm font-semibold">
                   Apartment announcements
                 </p>
+
                 <p className="mt-1 text-xs text-[#99918A]">
                   Stay up to date with what's happening around your residence.
                 </p>
@@ -166,14 +193,17 @@ function TenantNotices() {
             </div>
 
             <div className="sm:text-right">
-              <p className="text-2xl font-semibold">{notices.length}</p>
+              <p className="text-2xl font-semibold">
+                {notices.length}
+              </p>
+
               <p className="text-xs text-[#99918A]">
                 Published notices
               </p>
             </div>
           </section>
 
-          {/* Search */}
+          {/* SEARCH */}
           <section className="mb-6">
             <div className="relative max-w-xl">
               <Search
@@ -191,7 +221,7 @@ function TenantNotices() {
             </div>
           </section>
 
-          {/* Categories */}
+          {/* CATEGORIES */}
           <section className="mb-6 flex flex-wrap gap-2">
             <button
               onClick={() => setActiveCategory("all")}
@@ -224,11 +254,14 @@ function TenantNotices() {
             })}
           </section>
 
-          {/* Notices list */}
+          {/* NOTICES LIST */}
           <section className="border border-[#EAE7E0] bg-white">
             <div className="flex items-center justify-between border-b border-[#EAE7E0] px-5 py-5">
               <div>
-                <h3 className="font-semibold">Latest announcements</h3>
+                <h3 className="font-semibold">
+                  Latest announcements
+                </h3>
+
                 <p className="mt-1 text-xs text-[#99918A]">
                   Information shared by your administrator
                 </p>
@@ -250,7 +283,10 @@ function TenantNotices() {
                   size={30}
                   className="mx-auto mb-3 text-red-500"
                 />
-                <p className="text-sm text-red-600">{error}</p>
+
+                <p className="text-sm text-red-600">
+                  {error}
+                </p>
 
                 <button
                   onClick={fetchNotices}
@@ -332,10 +368,11 @@ function TenantNotices() {
         </div>
       </main>
 
-      {/* Notice details */}
+      {/* NOTICE DETAILS MODAL */}
       {selectedNotice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
           <div className="my-auto w-full max-w-2xl bg-white shadow-xl">
+
             <div className="flex items-center justify-between border-b border-[#EAE7E0] px-6 py-5">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center bg-[#F5F4F1] text-[#A46A3C]">
@@ -346,12 +383,16 @@ function TenantNotices() {
                   <p className="text-xs uppercase tracking-[0.15em] text-[#A46A3C]">
                     Apartment announcement
                   </p>
-                  <p className="text-sm font-semibold">Notice details</p>
+
+                  <p className="text-sm font-semibold">
+                    Notice details
+                  </p>
                 </div>
               </div>
 
               <button
                 onClick={() => setSelectedNotice(null)}
+                aria-label="Close notice details"
                 className="flex h-9 w-9 items-center justify-center bg-[#F5F4F1] text-[#77716B] hover:text-black"
               >
                 <X size={19} />
