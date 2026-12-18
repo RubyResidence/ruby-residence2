@@ -125,7 +125,7 @@ function Login() {
         }
 
         if (profile.approval_status === "approved") {
-          navigate("/dashboard", { replace: true });
+          navigate("/tenant-dashboard", { replace: true });
           return;
         }
       }
