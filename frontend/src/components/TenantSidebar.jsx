@@ -14,7 +14,7 @@ function TenantSidebar({ isOpen, onClose, onLogout }) {
   const navigation = [
     {
       label: "Dashboard",
-      path: "/dashboard",
+      path: "/tenant-dashboard",
       icon: LayoutDashboard,
     },
     {

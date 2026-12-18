@@ -44,8 +44,8 @@ const navigation = [
   {
     title: "COMMUNICATION",
     items: [
-      { name: "Notices", path: "/admin/notices", icon: Megaphone },
-      { name: "Maintenance", path: "/admin/maintenance", icon: Wrench },
+      { name: "Notices", path: "/admin-notices", icon: Megaphone },
+      { name: "Maintenance", path: "/admin-maintenance", icon: Wrench },
     ],
   },
 ];
