@@ -21,16 +21,16 @@ const navigation = [
   {
     title: "OVERVIEW",
     items: [
-      { name: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+      { name: "Dashboard", path: "/admin-dashboard", icon: LayoutDashboard },
     ],
   },
   {
     title: "APARTMENT MANAGEMENT",
     items: [
-      { name: "Tenants", path: "/admin/tenants", icon: Users },
-      { name: "Houses & Units", path: "/admin/units", icon: Building2 },
-      { name: "Occupancy", path: "/admin/occupancy", icon: KeyRound },
-      { name: "Approvals", path: "/admin/approvals", icon: UserCheck },
+      { name: "Tenants", path: "/admin-tenants", icon: Users },
+      { name: "Houses & Units", path: "/admin-rooms", icon: Building2 },
+      { name: "Occupancy", path: "/admin-occupancy", icon: KeyRound },
+      { name: "Approvals", path: "/admin-approvals", icon: UserCheck },
     ],
   },
   {
