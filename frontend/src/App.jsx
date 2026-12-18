@@ -12,6 +12,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminTenants from "./pages/AdminTenants";
+import TenantDashboard from "./pages/TenantDashboard";
 
 function App() {
   return (
@@ -30,6 +32,8 @@ function App() {
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        <Route path="/admin-tenants" element={<AdminTenants />} />
+        <Route path="/tenant-dashboard" element={<TenantDashboard />} />
       </Routes>
     </BrowserRouter>
   );
