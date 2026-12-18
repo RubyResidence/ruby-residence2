@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
+import { supabase } from "../lib/supabase";
 
 function Login() {
   const navigate = useNavigate();
@@ -32,7 +33,9 @@ function Login() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((current) => current === "light" ? "dark" : "light");
+    setTheme((current) =>
+      current === "light" ? "dark" : "light"
+    );
   };
 
   const handleLogin = async (e) => {
@@ -47,44 +50,96 @@ function Login() {
     setLoading(true);
 
     try {
-      // Placeholder API endpoint.
-      // We will connect this to the actual backend later.
-      const response = await fetch("/api/auth/login/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      // Authenticate using Supabase
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
-        }),
-      });
+        });
 
-      const data = await response.json().catch(() => ({}));
+      if (loginError) {
+        if (loginError.message.toLowerCase().includes("email not confirmed")) {
+          throw new Error(
+            "Please confirm your email address before logging in."
+          );
+        }
 
-      if (!response.ok) {
         throw new Error(
-          data.detail || data.message || "Unable to log in. Please check your details."
+          "Unable to log in. Please check your email and password."
         );
       }
 
-      // Expected backend response: { access, refresh, user }
-      if (data.access) {
-        localStorage.setItem("ruby-access-token", data.access);
+      if (!data.user) {
+        throw new Error("Unable to retrieve your account.");
       }
 
-      if (data.refresh) {
-        localStorage.setItem("ruby-refresh-token", data.refresh);
+      // Retrieve the user's profile
+      const { data: profile, error: profileError } =
+        await supabase
+          .from("profiles")
+          .select("first_name, last_name, email, role, approval_status")
+          .eq("id", data.user.id)
+          .single();
+      console.log("Logged-in user:", data.user);
+      console.log("Profile result:", profile);
+      console.log("Profile error:", profileError);
+
+      if (profileError || !profile) {
+        await supabase.auth.signOut();
+
+        throw new Error(
+          "Your account profile could not be found. Please contact the administrator."
+        );
       }
 
-      if (data.user) {
-        localStorage.setItem("ruby-user", JSON.stringify(data.user));
+      // Administrator login
+      if (profile.role === "admin") {
+        if (profile.approval_status !== "approved") {
+          await supabase.auth.signOut();
+
+          throw new Error(
+            "Your administrator account is not approved."
+          );
+        }
+
+        navigate("/admin-dashboard", { replace: true });
+        return;
       }
 
-      // We will adjust this destination to match the final dashboard routes.
-      navigate("/dashboard");
+      // Tenant login
+      if (profile.role === "tenant") {
+        if (profile.approval_status === "pending") {
+          await supabase.auth.signOut();
+
+          throw new Error(
+            "Your registration is awaiting administrator approval. You will be able to log in once your account has been approved."
+          );
+        }
+
+        if (profile.approval_status === "rejected") {
+          await supabase.auth.signOut();
+
+          throw new Error(
+            "Your registration has not been approved. Please contact the apartment administrator."
+          );
+        }
+
+        if (profile.approval_status === "approved") {
+          navigate("/tenant-dashboard", { replace: true });
+          return;
+        }
+      }
+
+      // Unknown or invalid role
+      await supabase.auth.signOut();
+
+      throw new Error(
+        "Your account does not have a valid access role. Please contact the administrator."
+      );
 
     } catch (err) {
+      console.error("Login error:", err);
+
       setError(
         err.message || "Something went wrong. Please try again."
       );
@@ -106,7 +161,7 @@ function Login() {
         <div className="grid min-h-[680px] overflow-hidden bg-white shadow-xl lg:grid-cols-2">
 
           {/* LEFT: APARTMENT IMAGE */}
-          <section className="relative min-h-[340px] overflow-hidden bg-[#523B32] lg:min-h-[680px]">
+          <section className="relative min-h-[340px] overflow-hidden bg-[#523B32]">
 
             <img
               src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90"
@@ -115,7 +170,9 @@ function Login() {
             />
 
             <div className="absolute inset-0 bg-[#110E0B]/45" />
-           <div className="absolute inset-0 bg-gradient-to-t from-[#110E0B]/95 via-[#110E0B]/55 to-[#110E0B]/25" />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#110E0B]/95 via-[#110E0B]/55 to-[#110E0B]/25" />
+
             <div className="relative z-10 flex h-full min-h-[340px] flex-col justify-between p-7 text-white sm:p-10 lg:min-h-[680px] lg:p-14">
 
               <Link
@@ -129,36 +186,38 @@ function Login() {
               <div className="max-w-lg pb-4">
 
                 <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-[#F0C49A] drop-shadow-md">
-  Welcome to RubyResidence
-</p>
+                  Welcome to RubyResidence
+                </p>
+
                 <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
-  A place to call
-  <span className="block text-[#E5B98F]">
-    home.
-  </span>
-</h1>
-              
+                  A place to call
+                  <span className="block text-[#E5B98F]">
+                    home.
+                  </span>
+                </h1>
 
                 <p className="mt-6 max-w-md text-sm font-medium leading-7 text-white drop-shadow-md sm:text-base">
-  Your apartment, your information, your community.
-  Everything you need to manage your living experience
-  in one connected place.
-</p>
+                  Your apartment, your information, your community.
+                  Everything you need to manage your living experience
+                  in one connected place.
+                </p>
 
                 <div className="mt-9 flex items-center gap-3">
+
                   <div className="flex h-11 w-11 items-center justify-center border border-white/30 bg-white/10">
                     <ShieldCheck size={21} className="text-[#D6A77D]" />
                   </div>
 
                   <div>
                     <p className="text-sm font-semibold text-white drop-shadow-md">
-  Your personal tenant space
-</p>
+                      Your personal tenant space
+                    </p>
 
-<p className="mt-1 text-xs font-medium text-white/90">
-  Simple. Secure. Connected.
-</p>
+                    <p className="mt-1 text-xs font-medium text-white/90">
+                      Simple. Secure. Connected.
+                    </p>
                   </div>
+
                 </div>
 
               </div>
@@ -268,7 +327,7 @@ function Login() {
                 {error && (
                   <div
                     role="alert"
-                    className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    className="border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700"
                   >
                     {error}
                   </div>

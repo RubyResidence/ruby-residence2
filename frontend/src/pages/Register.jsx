@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
+import { supabase } from "../lib/supabase";
 
 function Register() {
   const [theme, setTheme] = useState(
@@ -26,6 +27,7 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -39,7 +41,6 @@ function Register() {
     confirmPassword: "",
   });
 
-  // Temporary room list until the backend is connected
   const rooms = [
     "Room 01",
     "Room 02",
@@ -73,37 +74,79 @@ function Register() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError("");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
 
-    if (formData.password.length < 8) {
-      setError("Your password must contain at least 8 characters.");
-      return;
+  if (formData.password.length < 8) {
+    setError("Your password must contain at least 8 characters.");
+    return;
+  }
+
+  if (formData.password !== formData.confirmPassword) {
+    setError("Your passwords do not match.");
+    return;
+  }
+
+  if (
+    !formData.firstName.trim() ||
+    !formData.lastName.trim() ||
+    !formData.email.trim() ||
+    !formData.phone.trim() ||
+    !formData.roomNumber ||
+    !formData.tenantType ||
+    !formData.moveInDate
+  ) {
+    setError("Please complete all the required fields.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const { data, error: signUpError } =
+      await supabase.auth.signUp({
+        email: formData.email.trim(),
+        password: formData.password,
+        options: {
+          data: {
+            first_name: formData.firstName.trim(),
+            last_name: formData.lastName.trim(),
+            phone: formData.phone.trim(),
+            room_number: formData.roomNumber,
+            tenant_type: formData.tenantType,
+            move_in_date: formData.moveInDate,
+          },
+        },
+      });
+
+    if (signUpError) {
+      throw signUpError;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      setError("Your passwords do not match.");
-      return;
+    if (!data.user) {
+      throw new Error(
+        "Your account could not be created. Please try again."
+      );
     }
 
-    if (
-      !formData.firstName.trim() ||
-      !formData.lastName.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.roomNumber ||
-      !formData.tenantType ||
-      !formData.moveInDate
-    ) {
-      setError("Please complete all the required fields.");
-      return;
-    }
+    // The Supabase database trigger saves the tenant's
+    // profile and apartment details automatically.
 
-    // Frontend demonstration only.
-    // No account is created until the backend API is connected.
     setSubmitted(true);
-  };
+
+  } catch (err) {
+    console.error("Registration error:", err);
+
+    setError(
+      err.message || "Registration failed. Please try again."
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const labelStyle =
     "mb-2 block text-sm font-medium text-[#110E0B]";
@@ -128,7 +171,6 @@ function Register() {
 
           {/* LEFT IMAGE SECTION */}
           <section className="relative min-h-[400px] overflow-hidden bg-[#523B32] lg:min-h-[680px]">
-
             <img
               src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90"
               alt="Elegant apartment interior"
@@ -136,11 +178,9 @@ function Register() {
             />
 
             <div className="absolute inset-0 bg-[#110E0B]/45" />
-
             <div className="absolute inset-0 bg-gradient-to-t from-[#110E0B]/95 via-[#110E0B]/55 to-[#110E0B]/20" />
 
             <div className="relative flex min-h-[400px] flex-col justify-between p-7 text-white sm:p-10 lg:min-h-[680px] lg:p-12">
-
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#E5B98F]">
                   Join RubyResidence
@@ -192,7 +232,6 @@ function Register() {
             {!submitted ? (
               <div className="mx-auto w-full max-w-xl">
 
-                {/* FORM HEADING */}
                 <div className="mb-10">
                   <h2 className="text-4xl font-semibold tracking-tight text-[#110E0B]">
                     Create your account.
@@ -216,7 +255,6 @@ function Register() {
 
                     <div className="grid gap-5 sm:grid-cols-2">
 
-                      {/* FIRST NAME */}
                       <div>
                         <label className={labelStyle}>
                           First Name
@@ -224,7 +262,6 @@ function Register() {
 
                         <div className={inputWrapper}>
                           <UserRound size={18} className={iconStyle} />
-
                           <input
                             type="text"
                             name="firstName"
@@ -238,7 +275,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* LAST NAME */}
                       <div>
                         <label className={labelStyle}>
                           Last Name
@@ -246,7 +282,6 @@ function Register() {
 
                         <div className={inputWrapper}>
                           <UserRound size={18} className={iconStyle} />
-
                           <input
                             type="text"
                             name="lastName"
@@ -260,7 +295,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* EMAIL */}
                       <div>
                         <label className={labelStyle}>
                           Email Address
@@ -268,7 +302,6 @@ function Register() {
 
                         <div className={inputWrapper}>
                           <Mail size={18} className={iconStyle} />
-
                           <input
                             type="email"
                             name="email"
@@ -282,7 +315,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* PHONE */}
                       <div>
                         <label className={labelStyle}>
                           Phone Number
@@ -290,7 +322,6 @@ function Register() {
 
                         <div className={inputWrapper}>
                           <Phone size={18} className={iconStyle} />
-
                           <input
                             type="tel"
                             name="phone"
@@ -317,7 +348,6 @@ function Register() {
 
                     <div className="grid gap-5 sm:grid-cols-2">
 
-                      {/* ROOM NUMBER */}
                       <div>
                         <label className={labelStyle}>
                           House / Room Number
@@ -346,7 +376,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* TENANT TYPE */}
                       <div>
                         <label className={labelStyle}>
                           Tenant Type
@@ -373,7 +402,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* MOVE-IN DATE */}
                       <div className="sm:col-span-2">
                         <label className={labelStyle}>
                           Move-in Date
@@ -415,7 +443,6 @@ function Register() {
 
                     <div className="grid gap-5 sm:grid-cols-2">
 
-                      {/* PASSWORD */}
                       <div>
                         <label className={labelStyle}>
                           Password
@@ -456,7 +483,6 @@ function Register() {
                         </div>
                       </div>
 
-                      {/* CONFIRM PASSWORD */}
                       <div>
                         <label className={labelStyle}>
                           Confirm Password
@@ -514,10 +540,11 @@ function Register() {
                   <div>
                     <button
                       type="submit"
+                      disabled={loading}
                       className="flex w-full items-center justify-center gap-3 bg-[#523B32] px-6 py-4 text-sm font-semibold text-white transition duration-300 hover:bg-[#A46A3C] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Create Tenant Account
-                      <ArrowUpRight size={18} />
+                      {loading ? "Creating your account..." : "Create Tenant Account"}
+                      {!loading && <ArrowUpRight size={18} />}
                     </button>
 
                     <p className="mt-5 text-center text-sm text-[#77716B]">
@@ -552,7 +579,7 @@ function Register() {
                 </div>
 
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#A46A3C]">
-                  Registration preview
+                  Registration received
                 </p>
 
                 <h2 className="text-3xl font-semibold tracking-tight text-[#110E0B] sm:text-4xl">
@@ -560,10 +587,10 @@ function Register() {
                 </h2>
 
                 <p className="mt-5 text-sm leading-7 text-[#77716B]">
-                  Your registration details have passed the
-                  frontend checks. In the live system, your
-                  account will be sent to the administrator
-                  for verification and approval.
+                  Your account has been created successfully.
+                  Your registration details have been sent for
+                  administrator review. You will be able to access
+                  your tenant account after approval.
                 </p>
 
                 <div className="mt-8 w-full border border-[#DCD8D1] bg-[#F9F8F6] p-5 text-left">
@@ -603,8 +630,8 @@ function Register() {
                 </div>
 
                 <p className="mt-5 text-xs leading-5 text-[#77716B]">
-                  Demonstration only: no information has been
-                  saved or sent to an administrator yet.
+                  Please wait for the apartment administrator
+                  to approve your registration.
                 </p>
 
                 <Link
@@ -615,27 +642,6 @@ function Register() {
                   <ArrowUpRight size={18} />
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setError("");
-                    setFormData({
-                      firstName: "",
-                      lastName: "",
-                      email: "",
-                      phone: "",
-                      roomNumber: "",
-                      tenantType: "",
-                      moveInDate: "",
-                      password: "",
-                      confirmPassword: "",
-                    });
-                  }}
-                  className="mt-4 text-sm font-medium text-[#A46A3C] hover:underline"
-                >
-                  Register another tenant
-                </button>
               </div>
             )}
           </section>
