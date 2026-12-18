@@ -1,5 +1,5 @@
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -9,13 +9,14 @@ import {
   Wallet,
   Receipt,
   Megaphone,
-  Wrench,
+  MessageSquareText,
   ChartNoAxesCombined,
   Settings,
   LogOut,
-  House,
   X,
 } from "lucide-react";
+
+import { supabase } from "../lib/supabase";
 
 const navigation = [
   {
@@ -45,12 +46,32 @@ const navigation = [
     title: "COMMUNICATION",
     items: [
       { name: "Notices", path: "/admin-notices", icon: Megaphone },
-      { name: "Maintenance", path: "/admin-maintenance", icon: Wrench },
+      {
+        name: "Messages",
+        path: "/admin-messages",
+        icon: MessageSquareText,
+      },
     ],
   },
 ];
 
-function AdminSidebar({ isOpen = true, onClose, onLogout }) {
+function AdminSidebar({ isOpen = true, onClose }) {
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      onClose?.();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      alert(error.message || "Unable to sign out. Please try again.");
+    }
+  }
+
   return (
     <>
       {/* Mobile overlay */}
@@ -74,6 +95,7 @@ function AdminSidebar({ isOpen = true, onClose, onLogout }) {
             <h1 className="text-[23px] font-semibold tracking-tight text-[#110E0B]">
               ruby<span className="text-[#A46A3C]">residence.</span>
             </h1>
+
             <p className="mt-1 text-[10px] uppercase tracking-[2px] text-[#91877D]">
               Administration
             </p>
@@ -82,6 +104,7 @@ function AdminSidebar({ isOpen = true, onClose, onLogout }) {
           <button
             onClick={onClose}
             className="rounded-lg p-2 text-[#523B32] hover:bg-[#EAE7E0] lg:hidden"
+            aria-label="Close sidebar"
           >
             <X size={19} />
           </button>
@@ -134,7 +157,7 @@ function AdminSidebar({ isOpen = true, onClose, onLogout }) {
           </NavLink>
 
           <button
-            onClick={onLogout}
+            onClick={handleLogout}
             className="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-3 text-[13px] text-[#8D5148] hover:bg-[#F0E5E1]"
           >
             <LogOut size={17} />
@@ -145,6 +168,7 @@ function AdminSidebar({ isOpen = true, onClose, onLogout }) {
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5D8CB] text-sm font-semibold text-[#523B32]">
               A
             </div>
+
             <div>
               <p className="text-[12px] font-semibold text-[#110E0B]">
                 Administrator
