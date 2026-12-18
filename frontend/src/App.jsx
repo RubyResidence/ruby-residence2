@@ -14,6 +14,8 @@ import NotFound from "./pages/NotFound";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminTenants from "./pages/AdminTenants";
 import TenantDashboard from "./pages/TenantDashboard";
+import AdminRooms from "./pages/AdminRooms";
+
 
 function App() {
   return (
@@ -33,6 +35,7 @@ function App() {
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/admin-tenants" element={<AdminTenants />} />
+        <Route path="/admin-rooms" element={<AdminRooms />} />
         <Route path="/tenant-dashboard" element={<TenantDashboard />} />
       </Routes>
     </BrowserRouter>
