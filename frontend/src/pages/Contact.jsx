@@ -11,10 +11,12 @@ import {
   Wrench,
   Send,
   Check,
+  LoaderCircle,
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { supabase } from "../lib/supabase";
 
 function Contact() {
   const [theme, setTheme] = useState(
@@ -29,6 +31,8 @@ function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -36,21 +40,71 @@ function Contact() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((current) => (current === "light" ? "dark" : "light"));
+    setTheme((current) =>
+      current === "light" ? "dark" : "light"
+    );
   };
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setSubmitError("");
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    // This is a frontend demonstration.
-    // Connect this form to your backend API to send and store messages.
+  if (sending) return;
+
+  setSending(true);
+  setSubmitError("");
+
+  try {
+    // getSession() safely returns null when nobody is logged in.
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = session?.user || null;
+    let tenantId = null;
+
+    // Associate the message with a tenant if applicable.
+    if (user) {
+      const { data: profileData, error: profileError } =
+        await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      if (profileData?.role === "tenant") {
+        tenantId = user.id;
+      }
+    }
+
+    // Insert the contact message.
+    const { error: insertError } = await supabase
+      .from("contact_messages")
+      .insert({
+        tenant_id: tenantId,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        subject: formData.subject,
+        message: formData.message.trim(),
+      });
+
+    if (insertError) throw insertError;
 
     setSubmitted(true);
 
@@ -60,26 +114,37 @@ function Contact() {
       subject: "",
       message: "",
     });
-  };
+
+  } catch (err) {
+    console.error("Contact submission error:", err);
+
+    setSubmitError(
+      err.message || "Unable to submit your message. Please try again."
+    );
+  } finally {
+    setSending(false);
+  }
+};
+
 
   const contactDetails = [
     {
       icon: Phone,
       title: "Call the management",
       description: "For direct enquiries and apartment assistance.",
-      detail: "Add apartment phone number",
+      detail: "Contact apartment management",
     },
     {
       icon: Mail,
       title: "Send us an email",
       description: "For questions, requests and general enquiries.",
-      detail: "Add apartment email address",
+      detail: "Reach our management team",
     },
     {
       icon: MapPin,
       title: "Visit the apartment",
       description: "Find us at our apartment management office.",
-      detail: "Add apartment location",
+      detail: "Visit RubyResidence",
     },
   ];
 
@@ -100,7 +165,7 @@ function Contact() {
       icon: Clock3,
       title: "General enquiries",
       description:
-        "Interested in the apartment? Contact us for information and availability.",
+        "Contact management for information, assistance or suggestions.",
     },
   ];
 
@@ -112,7 +177,6 @@ function Contact() {
       {/* HERO SECTION */}
       <section className="px-6 pb-20 pt-10 lg:px-16 lg:pb-28 lg:pt-16">
         <div className="mx-auto max-w-[1500px]">
-
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
 
             <div className="animate-hero-enter">
@@ -127,9 +191,9 @@ function Contact() {
               </h1>
 
               <p className="mt-8 max-w-[490px] text-base leading-8 text-[#77716B]">
-                Whether you are a resident with a question or looking for
-                information about our apartment, our management team is
-                ready to hear from you.
+                Whether you are a resident with a question or looking
+                for information about our apartment, our management
+                team is ready to hear from you.
               </p>
 
               <a
@@ -181,8 +245,8 @@ function Contact() {
             </h2>
 
             <p className="mt-5 max-w-xl leading-8 text-[#77716B]">
-              Reach out to the apartment management team through any of
-              the contact channels below.
+              Reach out to the apartment management team through
+              any of the contact channels below.
             </p>
           </div>
 
@@ -265,9 +329,9 @@ function Contact() {
                 </h3>
 
                 <p className="mt-4 max-w-sm text-sm leading-7 text-[#77716B]">
-                  Your form has been completed. Message delivery will
-                  be available once the contact form is connected to
-                  the RubyResidence backend.
+                  Your message has been successfully saved and
+                  submitted to RubyResidence management.
+                  Thank you for getting in touch.
                 </p>
 
                 <button
@@ -292,6 +356,15 @@ function Contact() {
 
                 <form onSubmit={handleSubmit} className="space-y-7">
 
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="grid gap-7 sm:grid-cols-2">
                     <div>
                       <label
@@ -306,6 +379,8 @@ function Contact() {
                         name="name"
                         type="text"
                         required
+                        minLength={2}
+                        maxLength={100}
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="Your name"
@@ -326,6 +401,7 @@ function Contact() {
                         name="email"
                         type="email"
                         required
+                        maxLength={254}
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="Your email"
@@ -386,6 +462,8 @@ function Contact() {
                       id="message"
                       name="message"
                       required
+                      minLength={10}
+                      maxLength={5000}
                       rows="5"
                       value={formData.message}
                       onChange={handleChange}
@@ -396,10 +474,20 @@ function Contact() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-4 bg-[#523B32] px-8 py-4 text-sm font-medium text-white transition hover:bg-[#A46A3C]"
+                    disabled={sending}
+                    className="inline-flex items-center gap-4 bg-[#523B32] px-8 py-4 text-sm font-medium text-white transition hover:bg-[#A46A3C] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Submit message
-                    <Send size={16} />
+                    {sending ? (
+                      <>
+                        Sending message...
+                        <LoaderCircle size={17} className="animate-spin" />
+                      </>
+                    ) : (
+                      <>
+                        Submit message
+                        <Send size={16} />
+                      </>
+                    )}
                   </button>
 
                 </form>
@@ -421,7 +509,9 @@ function Contact() {
 
             <h2 className="text-4xl font-light leading-tight tracking-[-0.04em] sm:text-5xl">
               Support for every
-              <span className="font-semibold"> part of apartment living.</span>
+              <span className="font-semibold">
+                {" "}part of apartment living.
+              </span>
             </h2>
           </div>
 
