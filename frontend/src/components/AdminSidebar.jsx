@@ -36,9 +36,9 @@ const navigation = [
   {
     title: "FINANCIAL MANAGEMENT",
     items: [
-      { name: "Billing & Payments", path: "/admin/billing", icon: Wallet },
-      { name: "Expenses", path: "/admin/expenses", icon: Receipt },
-      { name: "Reports", path: "/admin/reports", icon: ChartNoAxesCombined },
+      { name: "Billing & Payments", path: "/admin-bills", icon: Wallet },
+      { name: "Expenses", path: "/admin-expenses", icon: Receipt },
+      { name: "Reports", path: "/admin-reports", icon: ChartNoAxesCombined },
     ],
   },
   {

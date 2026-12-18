@@ -19,22 +19,22 @@ function TenantSidebar({ isOpen, onClose, onLogout }) {
     },
     {
       label: "My Bills",
-      path: "/tenant/bills",
+      path: "/tenant-bills",
       icon: ReceiptText,
     },
     {
       label: "Notices",
-      path: "/tenant/notices",
+      path: "/tenant-notices",
       icon: Bell,
     },
     {
       label: "Maintenance",
-      path: "/tenant/maintenance",
+      path: "/tenant-maintenance",
       icon: Wrench,
     },
     {
       label: "My Profile",
-      path: "/tenant/profile",
+      path: "/tenant-profile",
       icon: UserRound,
     },
   ];
