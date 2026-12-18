@@ -19,6 +19,7 @@ import AdminBills from "./pages/AdminBills";
 import AdminNotices from "./pages/AdminNotices";
 import TenantBills from "./pages/TenantBills";
 import TenantNotices from "./pages/TenantNotices";
+import TenantProfile from "./pages/TenantProfile";
 
 
 function App() {
@@ -45,6 +46,7 @@ function App() {
         <Route path="/tenant-dashboard" element={<TenantDashboard />} />
         <Route path="/tenant-bills" element={<TenantBills />} />
         <Route path="/tenant-notices" element={<TenantNotices />} />
+        <Route path="/tenant-profile" element={<TenantProfile />} />
       </Routes>
     </BrowserRouter>
   );
